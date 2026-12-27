@@ -1184,7 +1184,7 @@ body.playing-lock.touch-on .toast { bottom: auto; top: 56px; }
     background: linear-gradient(180deg, #1b2d3c 0%, #243b4d 100%);
   }
   body.playing-lock.touch-on #screen-game .game-layout {
-    padding-bottom: calc(156px + env(safe-area-inset-bottom));
+    padding-bottom: calc(126px + env(safe-area-inset-bottom));
   }
   body.playing-lock .top-brand-bar {
     top: max(5px, env(safe-area-inset-top));
@@ -1222,16 +1222,16 @@ body.playing-lock.touch-on .toast { bottom: auto; top: 56px; }
     background: rgba(18, 30, 42, 0.94);
     border-top: 1px solid rgba(255, 255, 255, 0.14);
     border-bottom: 2px solid rgba(255, 224, 140, 0.42);
-    padding: 4px 6px 5px;
+    padding: 3px 5px 4px;
     overflow-x: auto;
     pointer-events: auto;
   }
-  .receipt-rail-header { min-width: 38px; padding: 3px 4px; font-size: 9px; }
+  .receipt-rail-header { min-width: 36px; padding: 3px 4px; font-size: 9px; }
   .orders-strip { flex-wrap: nowrap; overflow-x: auto; gap: 5px; padding: 0 2px 1px; }
-  .order-receipt { min-width: 124px; max-width: 138px; flex: 0 0 124px; }
+  .order-receipt { min-width: 118px; max-width: 132px; flex: 0 0 118px; }
   .rcp-timer-top { height: 6px; }
   .rcp-upper { padding: 2px 5px 3px; }
-  .rcp-dish-canvas { width: 26px; height: 26px; }
+  .rcp-dish-canvas { width: 24px; height: 24px; }
   .rcp-name { font-size: 10px; }
   .rcp-station { display: none; }
   .rcp-ings-bar { padding: 3px 3px 2px; gap: 1.5px; }
@@ -1249,22 +1249,22 @@ body.playing-lock.touch-on .toast { bottom: auto; top: 56px; }
   }
   body.playing-lock.touch-on .touch-controls {
     bottom: 0; left: 0; right: 0;
-    height: calc(156px + env(safe-area-inset-bottom));
-    padding: 10px 14px max(12px, env(safe-area-inset-bottom));
+    height: calc(126px + env(safe-area-inset-bottom));
+    padding: 4px 12px max(6px, env(safe-area-inset-bottom));
     background: linear-gradient(180deg, #2b4357 0%, #162431 100%);
     border-top: 3px solid #e0a960;
     box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.42);
-    align-items: center;
+    align-items: flex-end;
     pointer-events: auto;
   }
-  body.playing-lock.touch-on .touch-status-pill { display: block; }
-  .joy-pad { width: 110px; height: 110px; }
-  .joy-knob { width: 48px; height: 48px; }
-  .touch-action-cluster { gap: 6px; }
+  body.playing-lock.touch-on .touch-status-pill { display: block; align-self: flex-end; margin-bottom: 12px; font-size: 10.5px; padding: 4px 9px; }
+  .joy-pad { width: 100px; height: 100px; margin-bottom: 2px; }
+  .joy-knob { width: 44px; height: 44px; }
+  .touch-action-cluster { gap: 4px; margin-bottom: 2px; }
   .touch-row { gap: 8px; }
-  .touch-btn.btn-a { width: 68px; height: 68px; font-size: 12px; }
-  .touch-btn.btn-b { width: 56px; height: 56px; font-size: 11.5px; }
-  .touch-btn.btn-throw { width: 48px; height: 48px; font-size: 10.5px; }
+  .touch-btn.btn-a { width: 62px; height: 62px; font-size: 11.5px; }
+  .touch-btn.btn-b { width: 52px; height: 52px; font-size: 11px; }
+  .touch-btn.btn-throw { width: 44px; height: 44px; font-size: 10px; }
   .desktop-hints { display: none; }
 }
 
@@ -3778,6 +3778,10 @@ body.playing-lock.touch-on .toast { bottom: auto; top: 56px; }
       if (codes.has('KeyA') || keys.has('a') || (!has2 && (codes.has('ArrowLeft') || keys.has('arrowleft')))) dx -= 1;
       if (codes.has('KeyD') || keys.has('d') || (!has2 && (codes.has('ArrowRight') || keys.has('arrowright')))) dx += 1;
       if (Math.abs(touch.dx) > 0.1 || Math.abs(touch.dy) > 0.1) { dx = touch.dx; dy = touch.dy; }
+      if (typeof FreeCook3D !== 'undefined' && FreeCook3D.Kitchen3D && FreeCook3D.Kitchen3D.isPortraitMode) {
+        const wx = dy, wy = -dx;
+        dx = wx; dy = wy;
+      }
       a = tapQueue.a1; b = tapQueue.b1; thr = tapQueue.t1; emote = touch.emote;
       tapQueue.a1 = false; tapQueue.b1 = false; tapQueue.t1 = false; touch.emote = false;
     } else if (role === 'local2') {
@@ -5620,13 +5624,14 @@ body.playing-lock.touch-on .toast { bottom: auto; top: 56px; }
     }
 
     // --- Reusable 3D Clay-Toy Diner Figure ---
-    function pushDiner3D(list, d, t) {
+    function pushDiner3D(list, d, t, isPortrait = false) {
       const app = d.appearance || DINER_APPEARANCES[0];
       const walking = d.state === 'walking_in' || d.state === 'leaving';
-      const wx = d.state === 'waiting' || d.state === 'eating' ? d.tx : d.x;
-      const wz = d.state === 'waiting' || d.state === 'eating' ? d.ty - 32 : d.y;
+      const seated = d.state === 'waiting' || d.state === 'eating';
+      const wx = seated ? (isPortrait ? d.tx - 16 : d.tx) : d.x;
+      const wz = seated ? (isPortrait ? d.ty : d.ty - 32) : d.y;
       const bob = walking ? Math.abs(Math.sin(d.walkPhase)) * 0.08 : (d.celebrate > 0 ? Math.abs(Math.sin(t * 14)) * 0.18 : 0);
-      const yaw = d.state === 'walking_in' ? Math.PI : 0;
+      const yaw = (seated && isPortrait) ? (Math.PI / 2) : (d.state === 'walking_in' ? Math.PI : 0);
       const root = M4.compose(wx / TILE, bob, wz / TILE, 0, yaw, d.angry ? Math.sin(t * 28) * 0.08 : 0, 0.88, 0.88, 0.88);
       const add = mkLocalAdder(list, root);
       const em = d.angry ? [0.42, 0.02, 0.02] : [0,0,0];
@@ -5645,6 +5650,7 @@ body.playing-lock.touch-on .toast { bottom: auto; top: 56px; }
     let kRenderer = null, kVP = M4.id(), kLastW = 0, kLastH = 0;
     const Kitchen3D = {
       available: true,
+      isPortraitMode: false,
       init() {
         const glc = document.getElementById('game-gl-canvas');
         if (!glc) { this.available = false; return false; }
@@ -5667,18 +5673,34 @@ body.playing-lock.touch-on .toast { bottom: auto; top: 56px; }
 
         const aspect = cssW / cssH;
         const isPortrait = aspect < 1.02;
+        this.isPortraitMode = isPortrait;
         const isShortLandscape = !isPortrait && cssH <= 500;
-        const fovDeg = isPortrait ? 40 : 38;
-        const tanV = Math.tan((fovDeg * Math.PI / 180) / 2);
-        const tanH = tanV * aspect;
-        const pitchY = isPortrait ? 0.82 : 0.78;
-        const pitchZ = Math.sqrt(1 - pitchY * pitchY);
-        const distW = (isPortrait ? 7.65 : 8.1) / tanH;
-        const distH = ((isShortLandscape ? 4.85 : 4.4) * pitchY) / tanV;
-        const dist = Math.max(distW, distH) * (isPortrait ? 1.04 : (isShortLandscape ? 1.10 : 1.06));
-        const targetZ = isPortrait ? 4.05 : (isShortLandscape ? 3.55 : 4.20);
-        const target = [7.5, 0.22, targetZ];
-        const eye = [7.5, target[1] + dist * pitchY, target[2] + dist * pitchZ];
+        let fovDeg, target, eye;
+        if (isPortrait) {
+          // +90° orbit: Kitchen BIG at top/center (-X), Serving Counter + 6 Dining Tables at BOTTOM (+X)!
+          fovDeg = 42;
+          const tanV = Math.tan((fovDeg * Math.PI / 180) / 2);
+          const tanH = tanV * aspect;
+          const pitchY = 0.84;
+          const pitchSide = Math.sqrt(1 - pitchY * pitchY);
+          const distW = 4.20 / tanH;
+          const distH = (8.15 * pitchY) / tanV;
+          const dist = Math.max(distW, distH) * 1.03;
+          target = [8.05, 0.22, 4.0];
+          eye = [target[0] + dist * pitchSide, target[1] + dist * pitchY, target[2]];
+        } else {
+          fovDeg = 38;
+          const tanV = Math.tan((fovDeg * Math.PI / 180) / 2);
+          const tanH = tanV * aspect;
+          const pitchY = 0.78;
+          const pitchZ = Math.sqrt(1 - pitchY * pitchY);
+          const distW = 8.1 / tanH;
+          const distH = ((isShortLandscape ? 4.85 : 4.4) * pitchY) / tanV;
+          const dist = Math.max(distW, distH) * (isShortLandscape ? 1.10 : 1.06);
+          const targetZ = isShortLandscape ? 3.55 : 4.20;
+          target = [7.5, 0.22, targetZ];
+          eye = [7.5, target[1] + dist * pitchY, target[2] + dist * pitchZ];
+        }
         const proj = M4.persp(fovDeg * Math.PI / 180, aspect, 1.0, 95.0);
         const view = M4.lookAt(eye, target, [0, 1, 0]);
         M4.mul(kVP, proj, view);
@@ -5735,11 +5757,13 @@ body.playing-lock.touch-on .toast { bottom: auto; top: 56px; }
           add('box', hx + w*0.24, 1.05, hz + d*0.51, 0,0,0, 0.46, 0.50, 0.06, '#ffe9a8', { em: [0.35,0.26,0.08] });
           add('box', hx, 0.44, hz + d*0.52, 0,0,0, 0.48, 0.88, 0.08, '#7d4a26');
         };
-        // Left & Right Village Cottages framing the kitchen!
+        // Left & Right Village Cottages framing the kitchen! (Skip right cottages on portrait camera side)
         addHouse(-2.9, 1.5, 2.6, 2.4, '#f7e6c8', '#c95436');
         addHouse(-2.9, 6.2, 2.5, 2.3, '#e3f0d8', '#528c63');
-        addHouse(17.9, 1.6, 2.6, 2.4, '#f7dce4', '#b85a76');
-        addHouse(17.9, 6.2, 2.5, 2.3, '#dcecf7', '#48769c');
+        if (!isPortrait) {
+          addHouse(17.9, 1.6, 2.6, 2.4, '#f7dce4', '#b85a76');
+          addHouse(17.9, 6.2, 2.5, 2.3, '#dcecf7', '#48769c');
+        }
 
         // Left Outdoor Café Tables w/ Striped Patio Umbrellas + Red Mailbox
         [[-1.6, 3.85], [-3.4, 4.05]].forEach(([ux, uz], i) => {
@@ -5899,9 +5923,12 @@ body.playing-lock.touch-on .toast { bottom: auto; top: 56px; }
             // Iconic Overcooked 3D Stainless Conveyor Pass-Through sliding RIGHT w/ warm heat lamps!
             add('box', wx, 0.36, wz, 0,0,0, 1.0, 0.72, 1.0, '#6c7782', { spec: 0.4 });
             add('box', wx, 0.76, wz, 0,0,0, 1.02, 0.10, 0.98, '#dbe3ea', { tex: 6, ts: [1,1], c2: '#3f4852', spec: 0.5 });
-            if (r === 2) {
+            if (r === 2 && !isPortrait) {
               add('box', wx, 1.56, 3.5, 0,0,0, 0.95, 0.46, 3.1, '#58636e', { spec: 0.55 });
               [2.6, 3.5, 4.4].forEach(lz => add('sphere', wx - 0.18, 1.32, lz, 0,0,0, 0.18, 0.10, 0.18, '#ffea9e', { em: [0.8, 0.55, 0.15], noShadow: true }));
+            } else if (r === 2 && isPortrait) {
+              [2.05, 4.95].forEach(lz => add('cyl', wx, 0.98, lz, 0,0,0, 0.09, 0.56, 0.09, '#58636e', { spec: 0.55 }));
+              [2.6, 3.5, 4.4].forEach(lz => add('sphere', wx - 0.18, 0.88, lz, 0,0,0, 0.12, 0.07, 0.12, '#ffea9e', { em: [0.8, 0.55, 0.15], noShadow: true }));
             }
             if (st.servedDish) pushItem3D(list, st.servedDish, wx + 0.12, 0.82, wz, 0.92, st.servedGold ? 'gold' : 'normal', t);
           } else if (tp === 'counter' && st.item) {
@@ -5917,11 +5944,16 @@ body.playing-lock.touch-on .toast { bottom: auto; top: 56px; }
             add('cyl', tx, 0.30, tz, 0,0,0, 0.22, 0.60, 0.22, '#593418');
             add('box', tx, 0.60, tz, 0,0,0, 1.05, 0.10, 0.76, '#b06e35', { spec: 0.25 });
             add('box', tx, 0.66, tz, 0,0,0, 0.96, 0.04, 0.68, '#fff7e8', { spec: 0.18 });
-            // Chair behind table
-            add('box', tx, 0.26, tz - 0.54, 0,0,0, 0.56, 0.16, 0.50, d.chair, { spec: 0.2 });
-            add('box', tx, 0.54, tz - 0.74, 0,0,0, 0.56, 0.48, 0.14, d.chair, { spec: 0.22 });
+            // Chair behind table (oriented toward camera!)
+            if (isPortrait) {
+              add('box', tx - 0.54, 0.26, tz, 0,0,0, 0.50, 0.16, 0.56, d.chair, { spec: 0.2 });
+              add('box', tx - 0.74, 0.54, tz, 0,0,0, 0.14, 0.48, 0.56, d.chair, { spec: 0.22 });
+            } else {
+              add('box', tx, 0.26, tz - 0.54, 0,0,0, 0.56, 0.16, 0.50, d.chair, { spec: 0.2 });
+              add('box', tx, 0.54, tz - 0.74, 0,0,0, 0.56, 0.48, 0.14, d.chair, { spec: 0.22 });
+            }
             if (d.state === 'eating' && d.servedDish) pushItem3D(list, d.servedDish, tx, 0.69, tz, 0.78, d.servedGold ? 'gold' : 'normal', t);
-            if (d.state !== 'empty') pushDiner3D(list, d, t);
+            if (d.state !== 'empty') pushDiner3D(list, d, t, isPortrait);
           });
         }
 
@@ -6021,7 +6053,8 @@ body.playing-lock.touch-on .toast { bottom: auto; top: 56px; }
     const ctx = canvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    const lblFs = W < 450 ? 7.5 : (H < 450 ? 8.5 : 10);
+    const isPort = !!FreeCook3D.Kitchen3D.isPortraitMode;
+    const lblFs = isPort ? 9.5 : (H < 450 ? 8.5 : 10);
 
     const proj = (wx, wy, wz) => FreeCook3D.Kitchen3D.worldToScreen(wx, wy, wz, W, H);
     const drawPill = (x, y, text, bg = 'rgba(30,48,64,0.84)', fg = '#fffef5', border = 'rgba(255,232,168,0.75)', fs = 10.5) => {
@@ -6054,7 +6087,7 @@ body.playing-lock.touch-on .toast { bottom: auto; top: 56px; }
       else if (tp === 'serve') lbl = '배식쟁반';
       else if (tp === 'counter') lbl = st.item ? getShortItemName(st.item) : '조리대';
       if (lbl) {
-        const sp = proj(wx, 0.28, wz + 0.54);
+        const sp = isPort ? proj(wx + 0.44, 0.28, wz) : proj(wx, 0.28, wz + 0.54);
         if (sp.visible) drawPill(sp.x, sp.y, lbl, isHi ? 'rgba(255,214,64,0.95)' : 'rgba(26,44,58,0.82)', isHi ? '#3b1806' : '#fffbe8', isHi ? '#fffbe6' : 'rgba(255,232,168,0.72)', lblFs);
       }
       // Cooking / Chopping bars + Overcooked-style floating ingredient bubbles above active stations
@@ -6084,15 +6117,15 @@ body.playing-lock.touch-on .toast { bottom: auto; top: 56px; }
       }
     }
 
-    // Glowing SERVE ▶ badge & Dining Hall title
-    const sv = proj(10.5, 1.92, 2.5);
-    if (sv.visible) drawPill(sv.x, sv.y, 'SERVE ▶', '#e85d1a', '#fffef5', '#ffe8a8', 12);
-    const dh = proj(13.0, 1.45, 0.25);
+    // Glowing SERVE badge & Dining Hall title
+    const sv = isPort ? proj(10.5, 1.45, 3.5) : proj(10.5, 1.92, 2.5);
+    if (sv.visible) drawPill(sv.x, sv.y, isPort ? 'SERVE ▼' : 'SERVE ▶', '#e85d1a', '#fffef5', '#ffe8a8', 12);
+    const dh = isPort ? proj(15.45, 0.55, 4.0) : proj(13.0, 1.45, 0.25);
     if (dh.visible) drawPill(dh.x, dh.y, '🍽️ 손님 다이닝 홀', 'rgba(30,48,64,0.82)', '#fff8e6', 'rgba(255,232,168,0.6)', 11);
 
     // Table labels T1..T6
     if (game.diners) game.diners.forEach(d => {
-      const tp = proj(d.tx / TILE, 0.85, (d.ty / TILE) + 0.42);
+      const tp = isPort ? proj((d.tx / TILE) + 0.42, 0.82, d.ty / TILE) : proj(d.tx / TILE, 0.85, (d.ty / TILE) + 0.42);
       if (tp.visible) drawPill(tp.x, tp.y, `T${d.tableIdx+1}`, 'rgba(255,255,255,0.78)', '#243b4d', 'rgba(36,59,77,0.4)', 9);
     });
 
