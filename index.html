@@ -5647,7 +5647,7 @@ body.playing-lock.touch-on .toast { bottom: auto; top: 56px; }
     }
 
     // --- Kitchen3D (Context #1 — Full 3D Diorama Scene) ---
-    let kRenderer = null, kVP = M4.id(), kLastW = 0, kLastH = 0;
+    let kRenderer = null, kVP = M4.id(), kLastW = 0, kLastH = 0, kCamTargetX = 7.2;
     const Kitchen3D = {
       available: true,
       isPortraitMode: false,
@@ -5677,16 +5677,24 @@ body.playing-lock.touch-on .toast { bottom: auto; top: 56px; }
         const isShortLandscape = !isPortrait && cssH <= 500;
         let fovDeg, target, eye;
         if (isPortrait) {
-          // +90° orbit: Kitchen BIG at top/center (-X), Serving Counter + 6 Dining Tables at BOTTOM (+X)!
+          // +90° orbit: Kitchen fills 100% LEFT-TO-RIGHT edge-to-edge! Auto-follows chef vertically on shorter viewports.
           fovDeg = 42;
           const tanV = Math.tan((fovDeg * Math.PI / 180) / 2);
           const tanH = tanV * aspect;
-          const pitchY = 0.84;
+          const pitchY = 0.86;
           const pitchSide = Math.sqrt(1 - pitchY * pitchY);
-          const distW = 4.20 / tanH;
-          const distH = (8.15 * pitchY) / tanV;
-          const dist = Math.max(distW, distH) * 1.03;
-          target = [8.05, 0.22, 4.0];
+          const dist = Math.max(11.6, (3.95 / tanH) * 1.01);
+          const visHalfX = (dist * tanV) / pitchY;
+          let desiredX = 7.35;
+          if (visHalfX < 7.15) {
+            const myCh = gState.chefs && gState.chefs.find(c => isMyChef(c));
+            const minX = 0.15 + visHalfX;
+            const maxX = 14.55 - visHalfX;
+            const focusX = myCh ? (myCh.x + 1.35) : 6.8;
+            desiredX = Math.max(minX, Math.min(maxX, focusX));
+          }
+          kCamTargetX += (desiredX - kCamTargetX) * 0.12;
+          target = [kCamTargetX, 0.22, 4.0];
           eye = [target[0] + dist * pitchSide, target[1] + dist * pitchY, target[2]];
         } else {
           fovDeg = 38;
@@ -6054,7 +6062,7 @@ body.playing-lock.touch-on .toast { bottom: auto; top: 56px; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     const isPort = !!FreeCook3D.Kitchen3D.isPortraitMode;
-    const lblFs = isPort ? 9.5 : (H < 450 ? 8.5 : 10);
+    const lblFs = isPort ? 10.5 : (H < 450 ? 8.5 : 10);
 
     const proj = (wx, wy, wz) => FreeCook3D.Kitchen3D.worldToScreen(wx, wy, wz, W, H);
     const drawPill = (x, y, text, bg = 'rgba(30,48,64,0.84)', fg = '#fffef5', border = 'rgba(255,232,168,0.75)', fs = 10.5) => {
