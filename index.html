@@ -821,6 +821,43 @@ body.playing-lock.shop-bakery { background: #422b35; }
 .kbd.big { font-size: 13.5px; padding: 3px 10px 4px; border-width: 2.5px; font-weight: bold; }
 @media (max-width: 940px) { .desktop-hints { display: none; } }
 
+/* Sleek Floating PC Zoom / Close-Up Control Pill */
+.pc-zoom-bar {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(74px, calc(env(safe-area-inset-bottom) + 74px));
+  display: inline-flex; align-items: center; gap: 3px;
+  background: linear-gradient(180deg, rgba(44,68,89,0.92), rgba(22,36,48,0.95));
+  border: 2.5px solid #e6f2fa; border-radius: 99px;
+  padding: 3px 5px;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.28), 0 4px 0 rgba(12,22,30,0.6), 0 8px 16px rgba(0,0,0,0.28);
+  z-index: 27;
+}
+.pc-zoom-bar.zoomed {
+  border-color: #ffe066;
+  box-shadow: inset 0 2px 0 rgba(255,248,196,0.45), 0 0 0 2px rgba(255,214,64,0.45), 0 4px 0 rgba(74,42,6,0.65), 0 8px 16px rgba(0,0,0,0.3);
+}
+.zoom-btn {
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 2px solid #d5e6f2;
+  background: linear-gradient(180deg, #4b7294, #284157);
+  color: #fffef5; font-size: 16px; font-weight: bold; line-height: 1;
+  display: grid; place-items: center; cursor: pointer;
+  box-shadow: 0 2px 0 rgba(12,22,30,0.5);
+}
+.zoom-btn:hover { filter: brightness(1.14); }
+.zoom-btn:active { transform: translateY(1.5px); }
+.zoom-val-btn {
+  border: none; background: transparent; color: #fffef5;
+  font-family: var(--font-ui); font-size: 12.5px; font-weight: bold;
+  padding: 2px 6px; cursor: pointer; white-space: nowrap;
+  text-shadow: 0 1.5px 0 rgba(0,0,0,0.55);
+}
+.pc-zoom-bar.zoomed .zoom-val-btn { color: #ffe875; }
+@media (max-width: 560px) and (orientation: portrait), (orientation: landscape) and (max-height: 540px) {
+  .pc-zoom-bar { display: none; }
+}
+
 /* ==================== 3D ARCADE MOBILE TOUCH CONTROLS ==================== */
 .touch-controls { display: none; position: fixed; left: 0; right: 0; bottom: max(10px, env(safe-area-inset-bottom)); padding: 0 max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); justify-content: space-between; align-items: flex-end; pointer-events: none; z-index: 40; }
 body.playing-lock.touch-on .touch-controls { display: flex; }
@@ -1647,7 +1684,15 @@ body.playing-lock.touch-on .toast { bottom: auto; top: 56px; }
         <span><span class="kbd">Space</span> / <span class="kbd">E</span> 잡기·배식</span>
         <span><span class="kbd">Shift</span> / <span class="kbd">F</span> 썰기·대시</span>
         <span><span class="kbd">Q</span> 던지기</span>
+        <span><span class="kbd">휠</span>/<span class="kbd">Z</span> 줌인</span>
         <span id="p2-hint-span" style="display:none;color:#a63628;"><b>2P:</b> ↑↓←→ + Enter/M</span>
+      </div>
+
+      <!-- PC CLOSE-UP ZOOM CONTROL PILL -->
+      <div class="pc-zoom-bar" id="pc-zoom-bar" title="마우스 휠 또는 +/-, Z키로 줌 조절">
+        <button type="button" class="zoom-btn" id="btn-zoom-out" aria-label="줌 아웃">−</button>
+        <button type="button" class="zoom-val-btn" id="btn-zoom-toggle" title="클릭: 클로즈업 전환 (Z)">🔍 <span id="zoom-val-text">1.0×</span></button>
+        <button type="button" class="zoom-btn" id="btn-zoom-in" aria-label="줌 인">+</button>
       </div>
 
       <!-- BOTTOM-RIGHT FLOATING GIANT 3D SILVER STOPWATCH HUD -->
@@ -3763,6 +3808,14 @@ body.playing-lock.touch-on .toast { bottom: auto; top: 56px; }
       if (code === 'Enter' || code === 'Slash' || k === 'enter' || k === '/') tapQueue.a2 = true;
       if (code === 'ShiftRight' || code === 'ShiftLeft' || k === 'shift') tapQueue.b2 = true;
       if (code === 'KeyM' || code === 'Period' || k === 'm' || k === '.') tapQueue.t2 = true;
+      if (typeof FreeCook3D !== 'undefined' && FreeCook3D.Kitchen3D && !FreeCook3D.Kitchen3D.isPortraitMode) {
+        if (code === 'KeyZ' || k === 'z') FreeCook3D.Kitchen3D.toggleCloseup();
+        if (code === 'Digit0' || code === 'Numpad0') FreeCook3D.Kitchen3D.setZoom(1.0);
+      }
+    }
+    if (game && game.running && typeof FreeCook3D !== 'undefined' && FreeCook3D.Kitchen3D && !FreeCook3D.Kitchen3D.isPortraitMode) {
+      if (code === 'Equal' || code === 'NumpadAdd' || k === '+' || k === '=') { e.preventDefault(); FreeCook3D.Kitchen3D.stepZoom(0.25); }
+      if (code === 'Minus' || code === 'NumpadSubtract' || k === '-') { e.preventDefault(); FreeCook3D.Kitchen3D.stepZoom(-0.25); }
     }
   }, { passive: false });
   window.addEventListener('keyup', e => {
@@ -5652,9 +5705,26 @@ body.playing-lock.touch-on .toast { bottom: auto; top: 56px; }
 
     // --- Kitchen3D (Context #1 — Full 3D Diorama Scene) ---
     let kRenderer = null, kVP = M4.id(), kLastW = 0, kLastH = 0, kCamTargetX = 7.2;
+    let kCamZoom = 1.0, kCamZoomTarget = 1.0, kCamX = 7.5, kCamZ = 4.2;
     const Kitchen3D = {
       available: true,
       isPortraitMode: false,
+      setZoom(z) {
+        kCamZoomTarget = Math.max(1.0, Math.min(2.3, z));
+        const txt = document.getElementById('zoom-val-text');
+        if (txt) txt.textContent = `${kCamZoomTarget.toFixed(1)}×`;
+        const bar = document.getElementById('pc-zoom-bar');
+        if (bar) bar.classList.toggle('zoomed', kCamZoomTarget > 1.05);
+      },
+      stepZoom(delta) {
+        this.setZoom(Math.round((kCamZoomTarget + delta) * 100) / 100);
+      },
+      toggleCloseup() {
+        const next = kCamZoomTarget > 1.25 ? 1.0 : 1.75;
+        this.setZoom(next);
+        showToast(next > 1.05 ? `🔍 클로즈업 뷰 (${next.toFixed(1)}×)` : '🔍 전체 주방 뷰 (1.0×)');
+      },
+      getZoom() { return { current: Number(kCamZoom.toFixed(2)), target: Number(kCamZoomTarget.toFixed(2)) }; },
       init() {
         const glc = document.getElementById('game-gl-canvas');
         if (!glc) { this.available = false; return false; }
@@ -5702,19 +5772,33 @@ body.playing-lock.touch-on .toast { bottom: auto; top: 56px; }
           target = [kCamTargetX, 0.22, 4.0];
           eye = [target[0] + dist * pitchSide, target[1] + dist * pitchY, target[2]];
         } else {
+          kCamZoom += (kCamZoomTarget - kCamZoom) * 0.14;
+          const zoomFrac = Math.min(1, Math.max(0, (kCamZoom - 1.0) / 1.3));
           fovDeg = 38;
           const tanV = Math.tan((fovDeg * Math.PI / 180) / 2);
           const tanH = tanV * aspect;
-          const pitchY = 0.78;
+          const pitchY = 0.78 - zoomFrac * 0.14;
           const pitchZ = Math.sqrt(1 - pitchY * pitchY);
           const distW = 8.1 / tanH;
-          const distH = ((isShortLandscape ? 4.85 : 4.4) * pitchY) / tanV;
-          const dist = Math.max(distW, distH) * (isShortLandscape ? 1.10 : 1.06);
-          const targetZ = isShortLandscape ? 3.55 : 4.20;
-          target = [7.5, 0.22, targetZ];
-          eye = [7.5, target[1] + dist * pitchY, target[2] + dist * pitchZ];
+          const distH = ((isShortLandscape ? 4.85 : 4.4) * 0.78) / tanV;
+          const baseDist = Math.max(distW, distH) * (isShortLandscape ? 1.10 : 1.06);
+          const dist = baseDist / kCamZoom;
+          const baseZ = isShortLandscape ? 3.55 : 4.20;
+          const followBlend = Math.min(1, Math.max(0, (kCamZoom - 1.0) / 0.55));
+          const myCh = gState.chefs && gState.chefs.find(c => isMyChef(c));
+          let desX = 7.5, desZ = baseZ;
+          if (myCh && followBlend > 0.01) {
+            const clampedX = Math.max(2.6, Math.min(12.2, myCh.x));
+            const clampedZ = Math.max(1.8, Math.min(6.2, myCh.y));
+            desX = 7.5 + (clampedX - 7.5) * followBlend;
+            desZ = baseZ + (clampedZ - baseZ) * followBlend;
+          }
+          kCamX += (desX - kCamX) * 0.12;
+          kCamZ += (desZ - kCamZ) * 0.12;
+          target = [kCamX, 0.22 + zoomFrac * 0.28, kCamZ];
+          eye = [target[0], target[1] + dist * pitchY, target[2] + dist * pitchZ];
         }
-        const proj = M4.persp(fovDeg * Math.PI / 180, aspect, 1.0, 95.0);
+        const proj = M4.persp(fovDeg * Math.PI / 180, aspect, 0.6, 95.0);
         const view = M4.lookAt(eye, target, [0, 1, 0]);
         M4.mul(kVP, proj, view);
 
@@ -6067,7 +6151,8 @@ body.playing-lock.touch-on .toast { bottom: auto; top: 56px; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     const isPort = !!FreeCook3D.Kitchen3D.isPortraitMode;
-    const lblFs = isPort ? 10.5 : (H < 450 ? 8.5 : 10);
+    const zInfo = FreeCook3D.Kitchen3D.getZoom();
+    const lblFs = isPort ? 10.5 : ((H < 450 ? 8.5 : 10) + Math.round((zInfo.current - 1) * 2.5));
 
     const proj = (wx, wy, wz) => FreeCook3D.Kitchen3D.worldToScreen(wx, wy, wz, W, H);
     const drawPill = (x, y, text, bg = 'rgba(30,48,64,0.84)', fg = '#fffef5', border = 'rgba(255,232,168,0.75)', fs = 10.5) => {
@@ -7246,6 +7331,16 @@ body.playing-lock.touch-on .toast { bottom: auto; top: 56px; }
     };
     document.getElementById('btn-start-match').onclick = () => { AudioSys.unlock(); if (!state.isHost) return; requestStartWithPregame(() => { startMatchLocal(); Net.broadcastStart(); Net.broadcastSnapshot(); }); };
     document.getElementById('btn-exit-match').onclick = () => { AudioSys.sfxClick(); if (game) game.running = false; showScreen('title'); };
+    const zIn = document.getElementById('btn-zoom-in'), zOut = document.getElementById('btn-zoom-out'), zTog = document.getElementById('btn-zoom-toggle');
+    if (zIn) zIn.onclick = () => { AudioSys.sfxClick(); FreeCook3D.Kitchen3D.stepZoom(0.25); };
+    if (zOut) zOut.onclick = () => { AudioSys.sfxClick(); FreeCook3D.Kitchen3D.stepZoom(-0.25); };
+    if (zTog) zTog.onclick = () => { AudioSys.sfxClick(); FreeCook3D.Kitchen3D.toggleCloseup(); };
+    const stage3d = document.getElementById('game-stage-3d');
+    if (stage3d) stage3d.addEventListener('wheel', e => {
+      if (!game || !game.running || FreeCook3D.Kitchen3D.isPortraitMode) return;
+      e.preventDefault();
+      FreeCook3D.Kitchen3D.stepZoom(e.deltaY < 0 ? 0.15 : -0.15);
+    }, { passive: false });
     document.getElementById('btn-res-retry').onclick = () => { AudioSys.unlock(); startMatchLocal(); Net.broadcastStart(); Net.broadcastSnapshot(); };
     document.getElementById('btn-res-lobby').onclick = () => { AudioSys.sfxClick(); showScreen('lobby'); renderLobby(); };
     document.getElementById('btn-res-title').onclick = () => { AudioSys.sfxClick(); showScreen('title'); };
