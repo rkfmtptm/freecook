@@ -1985,10 +1985,10 @@ body.playing-lock.touch-on .toast { bottom: auto; top: 56px; }
   const OUT = '#2f160a';
 
   const ANIMALS = [
-    { id: 'cat',    name: '치즈', species: '고양이', hi: '#ffc675', body: '#ea9341', mid: '#c96f24', shade: '#8f4712', belly: '#fff5de', accent: '#d9483b', apron: '#fffaf0' },
-    { id: 'dog',    name: '초코', species: '강아지', hi: '#f2bd7c', body: '#cc8847', mid: '#9e6029', shade: '#6e3d16', belly: '#fae6c0', accent: '#d93f32', apron: '#fff0d4' },
-    { id: 'rabbit', name: '모찌', species: '토끼',   hi: '#ffffff', body: '#fff3df', mid: '#dec8a6', shade: '#ab926e', belly: '#ffffff', accent: '#f29cb4', apron: '#67c499' },
-    { id: 'panda',  name: '밤부', species: '판다',   hi: '#ffffff', body: '#f7f2e8', mid: '#cfc4b2', shade: '#998d7c', belly: '#2d2220', accent: '#2d2220', apron: '#f0b643' }
+    { id: 'cat',    name: '치즈', species: '고양이', hi: '#ffc878', body: '#eb9c48', mid: '#c97228', shade: '#8f4914', belly: '#fff8eb', accent: '#e67a8a', apron: '#e67a8a', pocket: '#d46274' },
+    { id: 'dog',    name: '초코', species: '강아지', hi: '#f7cf86', body: '#e0a958', mid: '#c78a3c', shade: '#8a571c', belly: '#faebc8', accent: '#5b9bd5', apron: '#5b9bd5', pocket: '#4482bd' },
+    { id: 'rabbit', name: '모찌', species: '토끼',   hi: '#ffffff', body: '#fffaf0', mid: '#e6d8c3', shade: '#bfb09a', belly: '#ffffff', accent: '#f29cb4', apron: '#84c99e', pocket: '#6ab386' },
+    { id: 'panda',  name: '밤부', species: '판다',   hi: '#ffffff', body: '#fcfaf5', mid: '#d9d4cc', shade: '#2b2422', belly: '#2b2422', accent: '#2b2422', apron: '#f2cf63', pocket: '#deb342' }
   ];
 
   const CUSTOM_HATS = [
@@ -3069,7 +3069,7 @@ body.playing-lock.touch-on .toast { bottom: auto; top: 56px; }
     skipPregame: false, pendingStartFn: null,
     slots: [
       { role: 'local1', animal: 'cat',    kitchenRole: 'all',   nick: '치즈셰프', peerId: null, custom: { ...DEFAULT_CUSTOM } },
-      { role: 'ai',     animal: 'dog',    kitchenRole: 'prep',  nick: '초코봇',   peerId: null, custom: { hat: 'bandana', apronColor: 'default', acc: 'scarf' } },
+      { role: 'ai',     animal: 'dog',    kitchenRole: 'prep',  nick: '초코봇',   peerId: null, custom: { hat: 'chef', apronColor: 'default', acc: 'none' } },
       { role: 'ai',     animal: 'rabbit', kitchenRole: 'cook',  nick: '모찌봇',   peerId: null, custom: { hat: 'chef', apronColor: 'default', acc: 'none' } },
       { role: 'ai',     animal: 'panda',  kitchenRole: 'serve', nick: '밤부봇',   peerId: null, custom: { hat: 'chef', apronColor: 'default', acc: 'none' } }
     ]
@@ -4750,7 +4750,7 @@ body.playing-lock.touch-on .toast { bottom: auto; top: 56px; }
       // Straps
       ctx.fillStyle = apronCol;
       ctx.fillRect(-10, -28, 5, 7); ctx.fillRect(5, -28, 5, 7);
-      if (cu.acc === 'scarf' || (cu.acc === 'none' && a.id === 'dog')) {
+      if (cu.acc === 'scarf') {
         ctx.fillStyle = '#d93f32'; ctx.strokeStyle = OUT; ctx.lineWidth = 1.8;
         ctx.beginPath(); ctx.roundRect(-14, -29, 28, 7, 3); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.roundRect(4, -24, 6, 11, 2); ctx.fill(); ctx.stroke();
@@ -4833,23 +4833,40 @@ body.playing-lock.touch-on .toast { bottom: auto; top: 56px; }
         ctx.beginPath(); ctx.arc(7 + fx, -41, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.strokeStyle = '#ffd24d'; ctx.beginPath(); ctx.moveTo(-1 + fx, -41); ctx.lineTo(1 + fx, -41); ctx.stroke();
       }
-      // Muzzle & nose
+      // Muzzle, smile & nose
       ctx.fillStyle = a.belly;
       ctx.beginPath(); ctx.ellipse(fx, -35, 6.2, 4.2, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = a.id === 'rabbit' ? '#e87d95' : OUT;
-      ctx.beginPath(); ctx.ellipse(fx, -36, 2.6, 1.8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = (a.id === 'rabbit' || a.id === 'cat') ? '#e87d95' : '#2b1810';
+      ctx.beginPath(); ctx.ellipse(fx, -36.5, 2.5, 1.8, 0, 0, Math.PI * 2); ctx.fill();
+      // Cute happy open smile
+      ctx.fillStyle = '#e67888'; ctx.strokeStyle = OUT; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(fx, -33.2, 3.0, 0, Math.PI); ctx.fill(); ctx.stroke();
+      if (a.id === 'cat') {
+        // Adorable forehead tabby stripes & whiskers
+        ctx.fillStyle = '#bf6822';
+        ctx.fillRect(-1.5 + fx, -54, 3, 7);
+        ctx.fillRect(-6.5 + fx, -52.5, 2.4, 5.5);
+        ctx.fillRect(4.1 + fx, -52.5, 2.4, 5.5);
+        ctx.strokeStyle = OUT; ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-13 + fx, -36); ctx.lineTo(-20 + fx, -37.5);
+        ctx.moveTo(-13 + fx, -33.5); ctx.lineTo(-20 + fx, -32.5);
+        ctx.moveTo(13 + fx, -36); ctx.lineTo(20 + fx, -37.5);
+        ctx.moveTo(13 + fx, -33.5); ctx.lineTo(20 + fx, -32.5);
+        ctx.stroke();
+      }
     }
 
-    // Iconic Overcooked billowing pale-blue-white 3D pleated Chef Toque & custom hats!
+    // Pure white puffy pleated 3D Chef Toque & custom hats!
     const hy = -55, hat = cu.hat || 'chef';
     ctx.strokeStyle = SOFT_OUT; ctx.lineWidth = 1.5;
     if (hat === 'chef') {
       const hg2 = ctx.createRadialGradient(-5, hy - 16, 3, 2, hy - 9, 22);
-      hg2.addColorStop(0, '#ffffff'); hg2.addColorStop(0.65, '#e8f3ff'); hg2.addColorStop(1, '#b7cee6');
+      hg2.addColorStop(0, '#ffffff'); hg2.addColorStop(0.75, '#f5f8fc'); hg2.addColorStop(1, '#d7e2ee');
       ctx.fillStyle = hg2;
       ctx.beginPath(); ctx.arc(-9.5, hy - 10, 10, 0, Math.PI * 2); ctx.arc(9.5, hy - 10, 10, 0, Math.PI * 2); ctx.arc(0, hy - 15, 11.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       const bandG = ctx.createLinearGradient(-14, hy - 7, 14, hy + 4);
-      bandG.addColorStop(0, '#ffffff'); bandG.addColorStop(0.5, '#e3effc'); bandG.addColorStop(1, '#bdd2e8');
+      bandG.addColorStop(0, '#ffffff'); bandG.addColorStop(0.5, '#eef4fa'); bandG.addColorStop(1, '#d2dfed');
       ctx.fillStyle = bandG; ctx.beginPath(); ctx.roundRect(-14.5, hy - 7, 29, 11, 3.5); ctx.fill(); ctx.stroke();
       ctx.strokeStyle = 'rgba(130,162,196,0.52)'; ctx.lineWidth = 1.4;
       ctx.beginPath(); ctx.moveTo(-6, hy - 12); ctx.lineTo(-5, hy - 5); ctx.moveTo(0, hy - 14); ctx.lineTo(0, hy - 5); ctx.moveTo(6, hy - 12); ctx.lineTo(5, hy - 5); ctx.stroke();
@@ -5374,59 +5391,102 @@ body.playing-lock.touch-on .toast { bottom: auto; top: 56px; }
       const root = M4.compose(x, y + bob, z, 0, yaw, moving ? Math.sin(wp) * 0.06 : 0, sc, sc, sc);
       const add = mkLocalAdder(list, root);
 
-      // Feet waddling
+      // Feet waddling (white paws for cat/rabbit, golden for dog, charcoal for panda)
       const fl = moving ? Math.sin(wp) * 0.14 : 0;
-      add('sphere', -0.15, 0.09, fl, 0,0,0, 0.20, 0.16, 0.27, a.shade, { spec: 0.2 });
-      add('sphere',  0.15, 0.09,-fl, 0,0,0, 0.20, 0.16, 0.27, a.shade, { spec: 0.2 });
+      const pawCol = (animalId === 'cat' || animalId === 'rabbit') ? '#fff8ef' : (animalId === 'panda' ? '#2b2422' : a.shade);
+      add('sphere', -0.15, 0.09, fl, 0,0,0, 0.21, 0.16, 0.28, pawCol, { spec: 0.2 });
+      add('sphere',  0.15, 0.09,-fl, 0,0,0, 0.21, 0.16, 0.28, pawCol, { spec: 0.2 });
 
-      // Plump torso + chef jacket
+      // Plump fluffy fur torso + signature colored bib apron (matching reference lineup!)
+      const pocketHex = a.pocket || apronHex;
       add('sphere', 0, 0.44, 0, 0,0,0, 0.56, 0.62, 0.48, a.body, { spec: 0.22 });
-      // White chef coat front + colorful apron bib
-      add('sphere', 0, 0.45, 0.06, 0,0,0, 0.46, 0.50, 0.40, '#fffdf7', { spec: 0.18 });
-      add('box', 0, 0.38, 0.21, -0.06,0,0, 0.34, 0.38, 0.12, apronHex, { spec: 0.16 });
-      add('cyl', 0, 0.24, 0.02, 0,0,0, 0.52, 0.18, 0.46, apronHex, { spec: 0.16 });
-      // Coat buttons
-      add('sphere', -0.07, 0.57, 0.23, 0,0,0, 0.045,0.045,0.03, '#3b2416');
-      add('sphere',  0.07, 0.57, 0.23, 0,0,0, 0.045,0.045,0.03, '#3b2416');
+      // Colored apron skirt & bib
+      add('cyl', 0, 0.27, 0.02, 0,0,0, 0.52, 0.24, 0.47, apronHex, { spec: 0.18 });
+      add('box', 0, 0.41, 0.22, -0.05,0,0, 0.36, 0.34, 0.11, apronHex, { spec: 0.18 });
+      // Cute rounded front apron pocket
+      add('box', 0, 0.30, 0.28, -0.02,0,0, 0.22, 0.15, 0.04, pocketHex, { spec: 0.16 });
+      // Vertical shoulder straps over shoulders
+      add('box', -0.12, 0.58, 0.17, 0.45,0,0, 0.075, 0.22, 0.06, apronHex, { spec: 0.18 });
+      add('box',  0.12, 0.58, 0.17, 0.45,0,0, 0.075, 0.22, 0.06, apronHex, { spec: 0.18 });
+
+      // Cute animal tails on the back
+      if (animalId === 'cat') {
+        add('cyl', -0.18, 0.28, -0.32, 0.55, 0, 0.65, 0.10, 0.36, 0.10, a.body, { spec: 0.2 });
+        add('cyl', -0.24, 0.34, -0.38, 0.55, 0, 0.65, 0.108, 0.08, 0.108, '#bf6822', { spec: 0.2 });
+      } else if (animalId === 'dog') {
+        add('sphere', 0, 0.32, -0.30, 0.5,0,0, 0.14, 0.16, 0.22, a.mid, { spec: 0.2 });
+      } else {
+        add('sphere', 0, 0.28, -0.29, 0,0,0, 0.18, 0.18, 0.18, '#ffffff', { spec: 0.2 });
+      }
 
       // Panda dark shoulder band
-      if (animalId === 'panda') add('torus', 0, 0.60, 0, 0,0,0, 0.52, 0.55, 0.46, '#2d2220', { spec: 0.22 });
+      if (animalId === 'panda') add('torus', 0, 0.60, 0, 0,0,0, 0.52, 0.55, 0.46, '#2b2422', { spec: 0.22 });
 
-      // Stubby arms (extended forward when holding!)
+      // Stubby arms (extended forward when holding, subtle swing otherwise!)
       const holdRot = opts.holding ? -1.05 : (moving ? Math.sin(wp) * 0.45 : 0);
-      add('sphere', -0.32, opts.holding ? 0.54 : 0.46, opts.holding ? 0.22 : 0.02, holdRot, 0, 0.25, 0.18, 0.28, 0.18, animalId === 'panda' ? '#2d2220' : a.body, { spec: 0.22 });
-      add('sphere',  0.32, opts.holding ? 0.54 : 0.46, opts.holding ? 0.22 : 0.02, -holdRot, 0, -0.25, 0.18, 0.28, 0.18, animalId === 'panda' ? '#2d2220' : a.body, { spec: 0.22 });
+      add('sphere', -0.32, opts.holding ? 0.54 : 0.46, opts.holding ? 0.22 : 0.02, holdRot, 0, 0.25, 0.18, 0.28, 0.18, animalId === 'panda' ? '#2b2422' : a.body, { spec: 0.22 });
+      add('sphere',  0.32, opts.holding ? 0.54 : 0.46, opts.holding ? 0.22 : 0.02, -holdRot, 0, -0.25, 0.18, 0.28, 0.18, animalId === 'panda' ? '#2b2422' : a.body, { spec: 0.22 });
+
+      // Signature 3D Cooking Utensils when empty-handed (Cat: pan, Dog: rolling pin, Rabbit: wooden spoon)!
+      if (!opts.holding) {
+        if (animalId === 'cat') {
+          add('box', -0.45, 0.44, 0.18, 0, 0.35, -0.15, 0.06, 0.06, 0.28, '#4a4e54', { spec: 0.4 });
+          add('cyl', -0.58, 0.41, 0.32, 0.15, 0, 0.1, 0.36, 0.08, 0.36, '#3a3e45', { spec: 0.6 });
+          add('cyl', -0.58, 0.43, 0.32, 0.15, 0, 0.1, 0.29, 0.05, 0.29, '#23262b', { spec: 0.3 });
+        } else if (animalId === 'dog') {
+          add('cyl', 0, 0.40, 0.34, 0, 0.18, 1.32, 0.13, 0.56, 0.13, '#d99e57', { spec: 0.3 });
+          add('cyl', -0.32, 0.32, 0.28, 0, 0.18, 1.32, 0.075, 0.18, 0.075, '#a86b32', { spec: 0.25 });
+          add('cyl',  0.32, 0.48, 0.40, 0, 0.18, 1.32, 0.075, 0.18, 0.075, '#a86b32', { spec: 0.25 });
+        } else if (animalId === 'rabbit') {
+          add('cyl', 0.44, 0.58, 0.18, 0.12, 0, -0.22, 0.06, 0.48, 0.06, '#b87638', { spec: 0.25 });
+          add('sphere', 0.49, 0.80, 0.21, 0.12, 0, -0.22, 0.14, 0.18, 0.07, '#c78342', { spec: 0.28 });
+        }
+      }
 
       // Oversized clay-toy head
       add('sphere', 0, 0.90, 0, 0,0,0, 0.68, 0.62, 0.62, a.body, { spec: 0.26 });
 
-      // Species Ears & Muzzle
+      // Species Ears, Forehead Stripes, Whiskers & Happy Open Smile
       if (animalId === 'cat') {
         add('cone', -0.22, 1.22, -0.02, 0, 0, 0.26, 0.22, 0.26, 0.18, a.body, { spec: 0.2 });
         add('cone',  0.22, 1.22, -0.02, 0, 0,-0.26, 0.22, 0.26, 0.18, a.body, { spec: 0.2 });
         add('cone', -0.21, 1.20,  0.04, 0, 0, 0.26, 0.12, 0.16, 0.08, '#f5a6b8', { spec: 0.15 });
         add('cone',  0.21, 1.20,  0.04, 0, 0,-0.26, 0.12, 0.16, 0.08, '#f5a6b8', { spec: 0.15 });
-        add('sphere', 0, 0.83, 0.26, 0,0,0, 0.24, 0.16, 0.14, a.belly, { spec: 0.18 });
+        // 3 adorable forehead tabby stripes
+        add('box',  0,    1.13, 0.22, 0.5, 0, 0,     0.055, 0.14, 0.04, '#bf6822', { spec: 0.15 });
+        add('box', -0.10, 1.11, 0.21, 0.5, 0, 0.18,  0.048, 0.11, 0.04, '#bf6822', { spec: 0.15 });
+        add('box',  0.10, 1.11, 0.21, 0.5, 0,-0.18,  0.048, 0.11, 0.04, '#bf6822', { spec: 0.15 });
+        // Cheek tabby stripes & delicate whiskers
+        add('box', -0.32, 0.90, 0.18, 0, 0.4, 0.12, 0.14, 0.03, 0.025, '#3b2416');
+        add('box', -0.31, 0.84, 0.19, 0, 0.4,-0.08, 0.14, 0.03, 0.025, '#3b2416');
+        add('box',  0.32, 0.90, 0.18, 0,-0.4,-0.12, 0.14, 0.03, 0.025, '#3b2416');
+        add('box',  0.31, 0.84, 0.19, 0,-0.4, 0.08, 0.14, 0.03, 0.025, '#3b2416');
+        // Crisp white lower muzzle + pink nose + happy smile
+        add('sphere', 0, 0.82, 0.26, 0,0,0, 0.28, 0.16, 0.14, a.belly, { spec: 0.18 });
         add('sphere', 0, 0.85, 0.33, 0,0,0, 0.06, 0.045, 0.045, '#e87b8e');
+        add('sphere', 0, 0.785, 0.31, 0,0,0, 0.07, 0.05, 0.03, '#e8687a');
       } else if (animalId === 'dog') {
-        add('sphere', -0.34, 0.88, -0.02, 0.08, 0, 0.35, 0.17, 0.36, 0.22, a.mid, { spec: 0.2 });
-        add('sphere',  0.34, 0.88, -0.02, 0.08, 0,-0.35, 0.17, 0.36, 0.22, a.mid, { spec: 0.2 });
-        add('sphere', 0, 0.83, 0.27, 0,0,0, 0.27, 0.18, 0.18, a.belly, { spec: 0.18 });
+        add('sphere', -0.35, 0.87, -0.02, 0.08, 0, 0.32, 0.18, 0.38, 0.22, '#d49442', { spec: 0.2 });
+        add('sphere',  0.35, 0.87, -0.02, 0.08, 0,-0.32, 0.18, 0.38, 0.22, '#d49442', { spec: 0.2 });
+        add('sphere', 0, 0.83, 0.27, 0,0,0, 0.28, 0.18, 0.18, a.belly, { spec: 0.18 });
         add('sphere', 0, 0.86, 0.36, 0,0,0, 0.085, 0.065, 0.065, '#2b1810', { spec: 0.55 });
+        add('sphere', 0, 0.78, 0.34, 0,0,0, 0.08, 0.055, 0.035, '#e8687a');
       } else if (animalId === 'rabbit') {
-        add('sphere', -0.17, 1.38, -0.02, 0, 0, 0.18, 0.16, 0.50, 0.14, a.body, { spec: 0.22 });
-        add('sphere',  0.17, 1.38, -0.02, 0, 0,-0.18, 0.16, 0.50, 0.14, a.body, { spec: 0.22 });
-        add('sphere', -0.17, 1.36,  0.04, 0, 0, 0.18, 0.09, 0.34, 0.07, '#f5a6b8', { spec: 0.15 });
-        add('sphere',  0.17, 1.36,  0.04, 0, 0,-0.18, 0.09, 0.34, 0.07, '#f5a6b8', { spec: 0.15 });
+        add('sphere', -0.18, 1.40, -0.02, 0, 0, 0.16, 0.16, 0.52, 0.14, a.body, { spec: 0.22 });
+        add('sphere',  0.18, 1.40, -0.02, 0, 0,-0.16, 0.16, 0.52, 0.14, a.body, { spec: 0.22 });
+        add('sphere', -0.18, 1.38,  0.04, 0, 0, 0.16, 0.09, 0.36, 0.07, '#f5a6b8', { spec: 0.15 });
+        add('sphere',  0.18, 1.38,  0.04, 0, 0,-0.16, 0.09, 0.36, 0.07, '#f5a6b8', { spec: 0.15 });
         add('sphere', 0, 0.83, 0.29, 0,0,0, 0.20, 0.13, 0.11, '#ffffff', { spec: 0.18 });
         add('sphere', 0, 0.85, 0.34, 0,0,0, 0.055, 0.045, 0.04, '#f28ca6');
+        add('sphere', 0, 0.79, 0.32, 0,0,0, 0.06, 0.042, 0.028, '#e8687a');
       } else {
         // Panda
-        add('sphere', -0.24, 1.18, -0.02, 0,0,0, 0.21, 0.20, 0.17, '#2d2220', { spec: 0.24 });
-        add('sphere',  0.24, 1.18, -0.02, 0,0,0, 0.21, 0.20, 0.17, '#2d2220', { spec: 0.24 });
-        add('sphere', -0.13, 0.92, 0.26, 0, 0, 0.28, 0.17, 0.13, 0.09, '#2d2220', { spec: 0.22 });
-        add('sphere',  0.13, 0.92, 0.26, 0, 0,-0.28, 0.17, 0.13, 0.09, '#2d2220', { spec: 0.22 });
+        add('sphere', -0.25, 1.18, -0.02, 0,0,0, 0.21, 0.20, 0.17, '#2b2422', { spec: 0.24 });
+        add('sphere',  0.25, 1.18, -0.02, 0,0,0, 0.21, 0.20, 0.17, '#2b2422', { spec: 0.24 });
+        add('sphere', -0.13, 0.92, 0.255, 0, 0, 0.30, 0.18, 0.14, 0.09, '#2b2422', { spec: 0.22 });
+        add('sphere',  0.13, 0.92, 0.255, 0, 0,-0.30, 0.18, 0.14, 0.09, '#2b2422', { spec: 0.22 });
         add('sphere', 0, 0.84, 0.31, 0,0,0, 0.075, 0.055, 0.05, '#1e1614', { spec: 0.55 });
+        add('sphere', 0, 0.785, 0.295, 0,0,0, 0.065, 0.045, 0.028, '#e8687a');
       }
 
       // Glossy Clay Eyes + Specular Catchlights
@@ -5458,15 +5518,16 @@ body.playing-lock.touch-on .toast { bottom: auto; top: 56px; }
       // All 6 Hats in True 3D!
       const hat = cust.hat || 'chef';
       if (hat === 'chef') {
-        // Iconic Overcooked pale-blue-white billowing pleated 3D chef toque!
-        const toqueCol = '#eef6ff', bandCol = '#dce9f7';
+        // Crisp pure-white billowing pleated 3D chef toque (neatly framed between rabbit ears!)
+        const toqueCol = '#ffffff', bandCol = '#e6eef7';
         const hy = animalId === 'rabbit' ? 1.18 : 1.17;
-        add('cyl', 0, hy, 0, 0,0,0.04, 0.44, 0.18, 0.42, bandCol, { spec: 0.22 });
-        add('sphere', 0, hy + 0.20, 0, 0,0,0.04, 0.56, 0.36, 0.52, toqueCol, { spec: 0.24 });
-        add('sphere', -0.18, hy + 0.22, 0.08, 0,0,0, 0.28, 0.28, 0.28, toqueCol, { spec: 0.24 });
-        add('sphere',  0.18, hy + 0.22, 0.08, 0,0,0, 0.28, 0.28, 0.28, toqueCol, { spec: 0.24 });
-        add('sphere', -0.14, hy + 0.24, -0.12, 0,0,0, 0.28, 0.28, 0.28, toqueCol, { spec: 0.24 });
-        add('sphere',  0.14, hy + 0.24, -0.12, 0,0,0, 0.28, 0.28, 0.28, toqueCol, { spec: 0.24 });
+        const hSc = animalId === 'rabbit' ? 0.82 : 1.0;
+        add('cyl', 0, hy, 0, 0,0,0.02, 0.44*hSc, 0.18, 0.42*hSc, bandCol, { spec: 0.22 });
+        add('sphere', 0, hy + 0.20, 0, 0,0,0.02, 0.56*hSc, 0.36*hSc, 0.52*hSc, toqueCol, { spec: 0.24 });
+        add('sphere', -0.18*hSc, hy + 0.22, 0.08*hSc, 0,0,0, 0.28*hSc, 0.28*hSc, 0.28*hSc, toqueCol, { spec: 0.24 });
+        add('sphere',  0.18*hSc, hy + 0.22, 0.08*hSc, 0,0,0, 0.28*hSc, 0.28*hSc, 0.28*hSc, toqueCol, { spec: 0.24 });
+        add('sphere', -0.14*hSc, hy + 0.24, -0.12*hSc, 0,0,0, 0.28*hSc, 0.28*hSc, 0.28*hSc, toqueCol, { spec: 0.24 });
+        add('sphere',  0.14*hSc, hy + 0.24, -0.12*hSc, 0,0,0, 0.28*hSc, 0.28*hSc, 0.28*hSc, toqueCol, { spec: 0.24 });
       } else if (hat === 'beret') {
         add('sphere', 0.05, 1.20, 0, 0.1, 0, -0.22, 0.56, 0.16, 0.52, '#cc362d', { spec: 0.22 });
         add('cyl', 0.08, 1.30, 0, 0, 0, -0.22, 0.06, 0.09, 0.06, '#7a1f1a');
